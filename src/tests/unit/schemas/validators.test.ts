@@ -57,6 +57,22 @@ describe('UpdateEventArgumentsSchema with Recurring Event Support', () => {
       expect(result.location).toBe('New Location');
       expect(result.colorId).toBe('9');
     });
+
+    it('should preserve attendee optional field', () => {
+      const validArgs = {
+        calendarId: 'primary',
+        eventId: 'event123',
+        timeZone: 'America/Los_Angeles',
+        attendees: [
+          { email: 'user@example.com', optional: true }
+        ]
+      };
+
+      const result = UpdateEventArgumentsSchema.parse(validArgs);
+      expect(result.attendees).toBeDefined();
+      expect(result.attendees![0].email).toBe('user@example.com');
+      expect(result.attendees![0].optional).toBe(true);
+    });
   });
 
   describe('Modification Scope Validation', () => {

@@ -393,8 +393,13 @@ export const ToolSchemas = {
     timeZone: z.string().optional().describe("Updated timezone as IANA Time Zone Database name. If not provided, uses the calendar's default timezone."),
     location: z.string().optional().describe("Updated location"),
     attendees: z.array(z.object({
-      email: z.string().email().describe("Email address of the attendee")
-    })).optional().describe("Updated attendee list"),
+      email: z.string().email().describe("Email address of the attendee"),
+      displayName: z.string().optional().describe("Display name of the attendee"),
+      optional: z.boolean().optional().describe("Whether this is an optional attendee"),
+      responseStatus: z.enum(["needsAction", "declined", "tentative", "accepted"]).optional().describe("Attendee's response status"),
+      comment: z.string().optional().describe("Attendee's response comment"),
+      additionalGuests: z.number().int().min(0).optional().describe("Number of additional guests the attendee is bringing")
+    })).optional().describe("Updated attendee list with their details"),
     colorId: z.string().optional().describe("Updated color ID"),
     reminders: z.object({
       useDefault: z.boolean().describe("Whether to use the default reminders"),
