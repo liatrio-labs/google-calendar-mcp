@@ -16,6 +16,7 @@ import { DeleteEventHandler } from "../handlers/core/DeleteEventHandler.js";
 import { FreeBusyEventHandler } from "../handlers/core/FreeBusyEventHandler.js";
 import { GetCurrentTimeHandler } from "../handlers/core/GetCurrentTimeHandler.js";
 import { RespondToEventHandler } from "../handlers/core/RespondToEventHandler.js";
+import { GetCalendarSettingsHandler } from "../handlers/core/GetCalendarSettingsHandler.js";
 
 // Define shared schema fields for reuse
 // Note: Event datetime fields (start/end) are NOT shared to avoid $ref generation
@@ -593,6 +594,28 @@ export const ToolSchemas = {
       message: "originalStartTime is required when modificationScope is 'thisEventOnly'",
       path: ["originalStartTime"]
     }
+  ),
+
+  'get-calendar-settings': z.object({
+    account: multiAccountSchema.describe(
+      "Account nickname(s) to query. If omitted, fetches settings for all authenticated accounts."
+    ),
+    includeWorkingLocation: z.boolean().optional().describe(
+      "Include working location events from the primary calendar. Requires timeMin and timeMax."
+    ),
+    timeMin: timeMinSchema,
+    timeMax: timeMaxSchema
+  }).refine(
+    (data) => {
+      if (data.includeWorkingLocation) {
+        return Boolean(data.timeMin && data.timeMax);
+      }
+      return true;
+    },
+    {
+      message: "timeMin and timeMax are required when includeWorkingLocation is true",
+      path: ["timeMin"]
+    }
   )
 } as const;
 
@@ -613,6 +636,7 @@ export type DeleteEventInput = ToolInputs['delete-event'];
 export type GetFreeBusyInput = ToolInputs['get-freebusy'];
 export type GetCurrentTimeInput = ToolInputs['get-current-time'];
 export type RespondToEventInput = ToolInputs['respond-to-event'];
+export type GetCalendarSettingsInput = ToolInputs['get-calendar-settings'];
 
 interface ToolDefinition {
   name: keyof typeof ToolSchemas;
@@ -774,6 +798,12 @@ export class ToolRegistry {
       description: "Respond to a calendar event invitation with Accept, Decline, Maybe (Tentative), or No Response.",
       schema: ToolSchemas['respond-to-event'],
       handler: RespondToEventHandler
+    },
+    {
+      name: "get-calendar-settings",
+      description: "Get the authenticated user's calendar settings (timezone, working hours) and optional working location events from the primary calendar. Limited to users/me per Google API.",
+      schema: ToolSchemas['get-calendar-settings'],
+      handler: GetCalendarSettingsHandler
     }
   ];
 

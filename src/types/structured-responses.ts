@@ -65,6 +65,58 @@ export interface ExtendedProperties {
 }
 
 /**
+ * Working hours configuration derived from Calendar settings
+ */
+export interface WorkingHoursSettings {
+  start?: string; // HH:MM (24h)
+  end?: string;   // HH:MM (24h)
+  startMinutes?: number;
+  endMinutes?: number;
+  days?: string[];
+  rawDaysBitmask?: number;
+}
+
+/**
+ * Working location entry derived from special workingLocation events
+ */
+export interface WorkingLocationEntry {
+  start: string;
+  end: string;
+  type?: 'homeOffice' | 'officeLocation' | 'customLocation';
+  label?: string;
+  buildingId?: string;
+  floorId?: string;
+  floorSectionId?: string;
+  deskId?: string;
+  calendarId?: string;
+  sourceEventId?: string;
+  timeZone?: string;
+}
+
+/**
+ * Account-level calendar settings response
+ */
+export interface AccountCalendarSettings {
+  accountId: string;
+  timezone?: string;
+  calendarTimezone?: string;
+  weekStart?: string;
+  workingHours?: WorkingHoursSettings;
+  workingLocations?: WorkingLocationEntry[];
+  rawSettings?: calendar_v3.Schema$Setting[];
+}
+
+/**
+ * Response format for get-calendar-settings tool
+ */
+export interface GetCalendarSettingsResponse {
+  accounts: AccountCalendarSettings[];
+  timeRange?: { start: string; end: string };
+  note?: string;
+  warnings?: string[];
+}
+
+/**
  * Event reminder configuration
  */
 export interface Reminder {
