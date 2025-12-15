@@ -137,16 +137,26 @@ export class GetCalendarSettingsHandler extends BaseToolHandler {
     timeMin: string,
     timeMax: string
   ): Promise<WorkingLocationEntry[]> {
-    const resp = await calendar.events.list({
-      calendarId: "primary",
-      eventTypes: ["workingLocation"],
-      timeMin,
-      timeMax,
-      singleEvents: true,
-      maxResults: 2500
-    });
+    const items: calendar_v3.Schema$Event[] = [];
+    let pageToken: string | undefined;
 
-    const items = resp.data.items || [];
+    do {
+      const resp = await calendar.events.list({
+        calendarId: "primary",
+        eventTypes: ["workingLocation"],
+        timeMin,
+        timeMax,
+        singleEvents: true,
+        maxResults: 2500,
+        pageToken
+      });
+
+      if (resp.data.items?.length) {
+        items.push(...resp.data.items);
+      }
+
+      pageToken = resp.data.nextPageToken || undefined;
+    } while (pageToken);
 
     return items.map(ev => ({
       start: ev.start?.dateTime || ev.start?.date || "",
